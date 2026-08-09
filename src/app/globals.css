@@ -1,26 +1,121 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/*
+ * Liceo Esports Cavite - brand theme
+ * Palette sampled pixel-by-pixel from "Main Logo Colored.png":
+ *   #190000 ink (dominant dark) · #460000 deep maroon · #AD0009 crimson
+ *   #D99E32 gold · #FEDF90 champagne · #FFFDFF bone white
+ */
+@theme {
+  /* Dark maroon-black ramp */
+  --color-ink-950: #0c0000;
+  --color-ink-900: #190000;
+  --color-ink-800: #240000;
+  --color-ink-700: #30100b;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* Maroon / crimson ramp */
+  --color-wine-900: #2e0002;
+  --color-wine-800: #460000;
+  --color-wine-700: #5c0004;
+  --color-crimson-700: #8f0007;
+  --color-crimson-600: #ad0009;
+  --color-crimson-500: #c41320;
+  --color-crimson-400: #e03340;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  /* Gold ramp */
+  --color-gold-700: #7a5218;
+  --color-gold-600: #a97625;
+  --color-gold-500: #d99e32;
+  --color-gold-400: #e2ae49;
+  --color-gold-300: #eec26e;
+
+  /* Champagne / bone ramp */
+  --color-champagne-400: #fedf90;
+  --color-champagne-300: #ffe9b0;
+  --color-champagne-200: #fff3d2;
+  --color-bone-100: #fffdf8;
+  --color-bone-200: #f5ecdd;
+
+  /* Typography */
+  --font-display: var(--font-bebas), "Arial Narrow", sans-serif;
+  --font-sans: var(--font-archivo), "Helvetica Neue", sans-serif;
+
+  /* Motion */
+  --animate-marquee: marquee 28s linear infinite;
+  --animate-pulse-gold: pulse-gold 2.4s ease-in-out infinite;
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes pulse-gold {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 rgb(217 158 50 / 0.45);
+    }
+    50% {
+      box-shadow: 0 0 0 14px rgb(217 158 50 / 0);
+    }
   }
 }
 
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-ink-900);
+  color: var(--color-bone-100);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--color-gold-500);
+  color: var(--color-ink-900);
+}
+
+/* Outlined display type for oversized background words */
+@utility text-outline-gold {
+  -webkit-text-stroke: 1.5px rgb(217 158 50 / 0.35);
+  color: transparent;
+}
+
+@utility text-outline-faint {
+  -webkit-text-stroke: 1px rgb(255 253 248 / 0.12);
+  color: transparent;
+}
+
+/* Film grain overlay for large dark surfaces */
+@utility bg-grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+/* Diagonal varsity stripes */
+@utility bg-stripes-gold {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgb(217 158 50 / 0.14) 0 2px,
+    transparent 2px 14px
+  );
+}
+
+/* Thin scrollbar that matches the theme */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-ink-950);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-wine-800);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-gold-600);
 }
