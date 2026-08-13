@@ -3,6 +3,7 @@ import Hero from "@/components/landing/Hero";
 import Marquee from "@/components/landing/Marquee";
 import About from "@/components/landing/About";
 import Footer from "@/components/landing/Footer";
+import ShopPreview from "@/components/shop/ShopPreview";
 
 export default function Home() {
   return (
@@ -12,6 +13,7 @@ export default function Home() {
         <Hero />
         <Marquee />
         <About />
+        <ShopPreview />
       </main>
       <Footer />
     </>
