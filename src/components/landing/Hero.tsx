@@ -1,161 +1,273 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
-  motion,
-  useScroll,
-  useTransform,
-  type Variants,
-} from "framer-motion";
+  ArrowRight,
+  ArrowUpRight,
+  Broadcast,
+  GameController,
+  Sparkle,
+  Storefront,
+  Trophy,
+} from "@phosphor-icons/react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+  type CarouselApi,
+} from "@/components/ui/carousel";
+import { Separator } from "@/components/ui/separator";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+interface HeroSlide {
+  id: string;
+  label: string;
+  title: string;
+  description: string;
+  image: string;
+  alt: string;
+  href: string;
+  cta: string;
+}
 
-const container: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.12, delayChildren: 0.35 } },
-};
+const SLIDES: HeroSlide[] = [
+  {
+    id: "varsity",
+    label: "Varsity Program",
+    title: "Built for the Stage",
+    description:
+      "Structured tryouts, coached scrims, and collegiate rosters competing across Valorant, Mobile Legends, and League of Legends.",
+    image: "/Main 2.png",
+    alt: "Liceo Esports Cavite varsity showcase banner",
+    href: "/portal",
+    cta: "Join the Roster",
+  },
+  {
+    id: "lans",
+    label: "On-Campus LANs",
+    title: "Live at LPU Cavite",
+    description:
+      "Gymnasium takeovers, stage brackets, and student-run broadcasts bringing collegiate esports to campus.",
+    image: "/480304376_505084812638380_8770975711524132360_n.jpg",
+    alt: "Liceo Esports Cavite members at an on-campus LAN event",
+    href: "/#events",
+    cta: "View Events",
+  },
+  {
+    id: "community",
+    label: "The Community",
+    title: "Every Semester Stronger",
+    description:
+      "Watch parties, rookie bootcamps, and a welcoming home for players, casters, and organizers.",
+    image: "/566215730_701182783028581_2337247794977393009_n.jpg",
+    alt: "Liceo Esports Cavite community gathered for a viewing party",
+    href: "/#about",
+    cta: "Explore Program",
+  },
+  {
+    id: "merch",
+    label: "2026 Collection",
+    title: "Wear the Crest",
+    description:
+      "Official pro jerseys, varsity hoodies, and desk gear. Every drop directly funds our student rosters.",
+    image: "/2.png",
+    alt: "2026 Official Liceo Esports Pro Jersey",
+    href: "/shop",
+    cta: "Browse Merch",
+  },
+];
 
-const riseIn: Variants = {
-  hidden: { opacity: 0, y: 48 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
-};
+const QUICK_PILLARS = [
+  { icon: GameController, label: "3 Varsity Titles" },
+  { icon: Broadcast, label: "Live Campus LANs" },
+  { icon: Trophy, label: "Open Tryouts" },
+];
 
 export default function Hero() {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"],
-  });
+  const [api, setApi] = useState<CarouselApi>();
+  const [current, setCurrent] = useState(0);
+  const [paused, setPaused] = useState(false);
 
-  // Parallax layers: backdrop drifts slower, giant word drifts faster
-  const bgY = useTransform(scrollYProgress, [0, 1], ["0%", "22%"]);
-  const bgScale = useTransform(scrollYProgress, [0, 1], [1.05, 1.22]);
-  const wordY = useTransform(scrollYProgress, [0, 1], ["0%", "60%"]);
-  const crestY = useTransform(scrollYProgress, [0, 1], ["0%", "-30%"]);
-  const fade = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
+  useEffect(() => {
+    if (!api) return;
+    const sync = () => setCurrent(api.selectedScrollSnap());
+    sync();
+    api.on("select", sync);
+    api.on("reInit", sync);
+    return () => {
+      api.off("select", sync);
+      api.off("reInit", sync);
+    };
+  }, [api]);
+
+  useEffect(() => {
+    if (!api || paused) return;
+    const timer = window.setInterval(() => {
+      api.scrollNext();
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [api, paused]);
+
+  const activeSlide = SLIDES[current] ?? SLIDES[0];
 
   return (
-    <section
-      ref={ref}
-      className="relative flex min-h-svh items-center overflow-hidden bg-ink-950"
-    >
-      {/* Parallax backdrop */}
-      <motion.div style={{ y: bgY, scale: bgScale }} className="absolute inset-0">
-        <Image
-          src="/Main 2.png"
-          alt=""
-          fill
-          priority
-          sizes="100vw"
-          className="object-cover opacity-45"
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink-950/70 via-ink-950/40 to-ink-900" />
-        <div className="absolute inset-0 bg-grain" />
-      </motion.div>
-
-      {/* Oversized outlined word drifting behind the content */}
-      <motion.span
+    <section className="relative overflow-hidden bg-ink-950 pb-16 pt-28 md:pb-24 md:pt-32">
+      <div
         aria-hidden
-        style={{ y: wordY }}
-        className="pointer-events-none absolute -bottom-6 left-1/2 -translate-x-1/2 select-none whitespace-nowrap font-display text-[26vw] leading-none text-outline-faint"
-      >
-        CAVITE
-      </motion.span>
+        className="pointer-events-none absolute -top-32 right-0 h-[420px] w-[520px] rounded-full bg-crimson-700/15 blur-[140px]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute bottom-0 left-0 h-[320px] w-[420px] rounded-full bg-gold-500/8 blur-[140px]"
+      />
 
-      <motion.div
-        style={{ opacity: fade }}
-        className="relative z-10 mx-auto grid w-full max-w-7xl gap-10 px-5 pb-28 pt-32 md:grid-cols-[1.4fr_1fr] md:items-center md:px-8"
-      >
-        <motion.div variants={container} initial="hidden" animate="show">
-          <motion.p
-            variants={riseIn}
-            className="mb-5 flex items-center gap-3 text-[13px] font-semibold uppercase tracking-[0.3em] text-gold-400"
-          >
-            <span className="h-px w-10 bg-gold-500" />
-            Lyceum of the Philippines University - Cavite
-          </motion.p>
+      <div className="relative mx-auto max-w-6xl px-5 md:px-8">
+        <div className="grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
+          {/* Left editorial column */}
+          <div className="flex flex-col lg:col-span-5">
+            <Badge variant="gold" className="w-fit">
+              <Sparkle className="h-3 w-3" weight="fill" aria-hidden />
+              LPU Cavite · Season 2026
+            </Badge>
 
-          <h1 className="font-display leading-[0.9] tracking-wide">
-            <motion.span
-              variants={riseIn}
-              className="block text-[17vw] text-bone-100 md:text-[7.5rem]"
-            >
+            <h1 className="mt-5 font-display text-6xl leading-[0.9] tracking-wide text-bone-100 sm:text-7xl xl:text-[5.25rem]">
               LICEO
-            </motion.span>
-            <motion.span
-              variants={riseIn}
-              className="block text-[17vw] text-gold-500 md:text-[7.5rem]"
-            >
-              ESPORTS
-            </motion.span>
-          </h1>
+              <span className="block text-gold-500">ESPORTS</span>
+            </h1>
 
-          <motion.p
-            variants={riseIn}
-            className="mt-6 max-w-md text-base leading-relaxed text-bone-100/70 md:text-lg"
+            <p className="mt-5 max-w-md text-sm leading-relaxed text-bone-100/65 sm:text-base">
+              The varsity home of competitive gaming in Cavite. Structured
+              rosters, student-run LANs, and a culture built on discipline.
+            </p>
+
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <Button variant="crimson" size="lg" asChild>
+                <Link href="/portal">
+                  Join the Roster
+                  <ArrowRight className="h-4 w-4" weight="bold" aria-hidden />
+                </Link>
+              </Button>
+              <Button variant="outline" size="lg" asChild>
+                <Link href="/shop">
+                  <Storefront className="h-4 w-4" weight="duotone" aria-hidden />
+                  Shop Merch
+                </Link>
+              </Button>
+            </div>
+
+            <Separator className="my-8" />
+
+            <div className="grid grid-cols-3 gap-3">
+              {QUICK_PILLARS.map(({ icon: Icon, label }) => (
+                <div key={label} className="space-y-1.5">
+                  <Icon
+                    className="h-4 w-4 text-gold-500"
+                    weight="duotone"
+                    aria-hidden
+                  />
+                  <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-bone-100/60">
+                    {label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Right showcase carousel column */}
+          <div
+            className="lg:col-span-7"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
           >
-            The varsity home of competitive gaming in Cavite. We field rosters,
-            run LANs, and turn students into champions on stage and off it.
-          </motion.p>
-
-          <motion.div variants={riseIn} className="mt-9 flex flex-wrap gap-4">
-            <Link
-              href="/portal"
-              className="animate-pulse-gold rounded-full bg-crimson-600 px-8 py-3.5 text-sm font-bold uppercase tracking-[0.18em] text-bone-100 transition-colors hover:bg-crimson-500"
+            <Carousel
+              setApi={setApi}
+              opts={{ loop: true, align: "start" }}
+              className="w-full"
             >
-              Join the Roster
-            </Link>
-            <Link
-              href="/shop"
-              className="rounded-full border border-gold-500/40 px-8 py-3.5 text-sm font-bold uppercase tracking-[0.18em] text-gold-400 transition-colors hover:border-gold-400 hover:bg-gold-500/10"
-            >
-              Shop Merch
-            </Link>
-          </motion.div>
-        </motion.div>
+              <div className="overflow-hidden rounded-2xl border border-bone-100/10 bg-ink-900">
+                <CarouselContent className="-ml-0">
+                  {SLIDES.map((slide, idx) => (
+                    <CarouselItem key={slide.id} className="pl-0">
+                      <div className="relative aspect-[4/3] w-full overflow-hidden sm:aspect-[16/11]">
+                        <Image
+                          src={slide.image}
+                          alt={slide.alt}
+                          fill
+                          priority={idx === 0}
+                          sizes="(max-width: 1024px) 100vw, 660px"
+                          className="object-cover"
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/35 to-ink-950/10" />
 
-        {/* Floating crest */}
-        <motion.div
-          style={{ y: crestY }}
-          initial={{ opacity: 0, scale: 0.8, rotate: -6 }}
-          animate={{ opacity: 1, scale: 1, rotate: 0 }}
-          transition={{ duration: 1.2, ease: EASE, delay: 0.6 }}
-          className="relative mx-auto hidden w-72 md:block lg:w-96"
-        >
-          <motion.div
-            animate={{ y: [0, -14, 0] }}
-            transition={{ duration: 5, repeat: Infinity, ease: "easeInOut" }}
-          >
-            <Image
-              src="/Main Logo Colored.png"
-              alt="Liceo Esports Cavite official crest"
-              width={768}
-              height={608}
-              priority
-              className="drop-shadow-[0_24px_60px_rgb(173_0_9/0.35)]"
-            />
-          </motion.div>
-        </motion.div>
-      </motion.div>
+                        <div className="absolute left-4 top-4 flex items-center gap-2">
+                          <Badge variant="outline" className="backdrop-blur-md">
+                            {slide.label}
+                          </Badge>
+                        </div>
 
-      {/* Scroll cue */}
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.6, duration: 1 }}
-        style={{ opacity: fade }}
-        className="absolute bottom-8 left-1/2 z-10 -translate-x-1/2"
-      >
-        <motion.div
-          animate={{ y: [0, 8, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-          className="flex h-12 w-7 items-start justify-center rounded-full border border-bone-100/25 p-2"
-        >
-          <span className="h-2.5 w-1 rounded-full bg-gold-500" />
-        </motion.div>
-      </motion.div>
+                        <div className="absolute inset-x-0 bottom-0 p-5 sm:p-7">
+                          <h2 className="font-display text-3xl tracking-wide text-bone-100 sm:text-4xl">
+                            {slide.title}
+                          </h2>
+                          <p className="mt-1.5 max-w-lg text-xs leading-relaxed text-bone-100/70 sm:text-sm">
+                            {slide.description}
+                          </p>
+                        </div>
+                      </div>
+                    </CarouselItem>
+                  ))}
+                </CarouselContent>
+              </div>
+
+              {/* Minimalist carousel control bar */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-xs tracking-[0.18em] text-bone-100/50">
+                    0{current + 1} / 0{SLIDES.length}
+                  </span>
+
+                  <div className="flex items-center gap-1.5" role="tablist">
+                    {SLIDES.map((slide, idx) => {
+                      const isActive = idx === current;
+                      return (
+                        <button
+                          key={slide.id}
+                          type="button"
+                          role="tab"
+                          aria-selected={isActive}
+                          aria-label={`Go to ${slide.label}`}
+                          onClick={() => api?.scrollTo(idx)}
+                          className={`h-1.5 rounded-full transition-all ${
+                            isActive
+                              ? "w-7 bg-gold-500"
+                              : "w-2 bg-bone-100/20 hover:bg-bone-100/40"
+                          }`}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Button variant="secondary" size="sm" asChild>
+                    <Link href={activeSlide.href}>
+                      {activeSlide.cta}
+                      <ArrowUpRight className="h-3.5 w-3.5" weight="bold" aria-hidden />
+                    </Link>
+                  </Button>
+                  <CarouselPrevious className="h-9 w-9" />
+                  <CarouselNext className="h-9 w-9" />
+                </div>
+              </div>
+            </Carousel>
+          </div>
+        </div>
+      </div>
     </section>
   );
 }
